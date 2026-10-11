@@ -18,7 +18,9 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
 import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
+import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_MIDDLE;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.configuration;
+import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.inventoryService;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.player;
 import static net.minecraft.world.inventory.ContainerInput.QUICK_MOVE;
 import static org.spongepowered.asm.mixin.injection.At.Shift.AFTER;
@@ -53,6 +55,18 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
         if (gameMode != null && slot != null && slot.hasItem() && isShiftPressed && isMouseLeftDown) {
             gameMode.handleContainerInput(this.menu.containerId, slot.index, 0, QUICK_MOVE, player());
             cir.cancel();
+        }
+    }
+
+    @Inject(method = "mouseClicked", at = @At("HEAD"), cancellable = true)
+    public void trc$mouseClickedHead(@NonNull MouseButtonEvent event, boolean doubleClick, CallbackInfoReturnable<Boolean> cir) {
+        // middle click clones items in creative mode
+        if (event.button() != MOUSE_BUTTON_MIDDLE || !configuration.inventory().isContainerSort() || player().hasInfiniteMaterials()) {
+            return;
+        }
+
+        if (inventoryService.sortContainer(this.menu, getHoveredSlot(event.x(), event.y()))) {
+            cir.setReturnValue(true);
         }
     }
 

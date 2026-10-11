@@ -24,5 +24,6 @@ public class InventoryOptionsTab extends AbstractTRCOptionsTab {
     public void populateOptionsList(@NonNull TRCOptionsList optionsList) {
         optionsList.addToggleButton(translatable("trc.option.inventory.instant_quick_move.label"), create(translatable("trc.option.inventory.instant_quick_move.tooltip")), configuration.inventory().isInstantQuickMove(), (_, value) -> configuration.inventory().setInstantQuickMove(value == ON));
         optionsList.addToggleButton(translatable("trc.option.inventory.auto_restock.label"), create(translatable("trc.option.inventory.auto_restock.tooltip")), configuration.inventory().isAutoRestock(), (_, value) -> configuration.inventory().setAutoRestock(value == ON));
+        optionsList.addToggleButton(translatable("trc.option.inventory.container_sort.label"), create(translatable("trc.option.inventory.container_sort.tooltip")), configuration.inventory().isContainerSort(), (_, value) -> configuration.inventory().setContainerSort(value == ON));
     }
 }
