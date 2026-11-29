@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.Window;
 import de.rettichlp.therettingtoncompanion.chat.AbstractChatTab;
 import de.rettichlp.therettingtoncompanion.chat.CustomChatTab;
@@ -198,7 +198,7 @@ public abstract class HudMixin {
 
     @WrapOperation(method = "extractCrosshair",
                    at = @At(value = "INVOKE",
-                            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+                            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
                             ordinal = 0))
     private void trc$extractCrosshairInvoke(GuiGraphicsExtractor graphics,
                                             RenderPipeline pipeline,
@@ -243,7 +243,7 @@ public abstract class HudMixin {
 
     @WrapOperation(method = "extractEffects",
                    at = @At(value = "INVOKE",
-                            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
+                            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
     private void trc$wrapOperation$extractEffectsInvoke(GuiGraphicsExtractor graphics,
                                                         RenderPipeline pipeline,
                                                         Identifier sprite,
@@ -263,7 +263,7 @@ public abstract class HudMixin {
 
     @Inject(method = "extractEffects",
             at = @At(value = "INVOKE",
-                     target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
+                     target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
                      shift = AFTER))
     private void trc$extractEffectsInvoke(GuiGraphicsExtractor graphics,
                                           DeltaTracker deltaTracker,

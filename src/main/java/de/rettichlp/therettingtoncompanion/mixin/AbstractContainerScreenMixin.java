@@ -17,12 +17,10 @@ import org.spongepowered.asm.mixin.injection.At;
 import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.configuration;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.player;
 import static net.minecraft.world.inventory.ContainerInput.QUICK_MOVE;
-import static org.lwjgl.glfw.GLFW.GLFW_MOUSE_BUTTON_LEFT;
-import static org.lwjgl.glfw.GLFW.GLFW_PRESS;
-import static org.lwjgl.glfw.GLFW.glfwGetMouseButton;
 import static org.spongepowered.asm.mixin.injection.At.Shift.AFTER;
 
 @Mixin(AbstractContainerScreen.class)
@@ -49,7 +47,7 @@ public abstract class AbstractContainerScreenMixin<T extends AbstractContainerMe
         Slot slot = getHoveredSlot(event.x(), event.y());
 
         boolean isShiftPressed = this.minecraft.hasShiftDown();
-        boolean isMouseLeftDown = (glfwGetMouseButton(this.minecraft.getWindow().handle(), GLFW_MOUSE_BUTTON_LEFT) == GLFW_PRESS);
+        boolean isMouseLeftDown = event.button() == MOUSE_BUTTON_LEFT;
 
         MultiPlayerGameMode gameMode = this.minecraft.gameMode;
         if (gameMode != null && slot != null && slot.hasItem() && isShiftPressed && isMouseLeftDown) {
