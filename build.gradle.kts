@@ -48,9 +48,11 @@ dependencies {
 
     // https://github.com/TerraformersMC/ModMenu
     compileOnly("com.terraformersmc:modmenu:${property("modmenu_version")}")
+    localRuntime("com.terraformersmc:modmenu:${property("modmenu_version")}")
 
     // https://modrinth.com/mod/xaeros-minimap
     compileOnly("xaero.minimap:xaerominimap-fabric-$minecraftVersion:${property("xaerominimap_version")}")
+    localRuntime("xaero.minimap:xaerominimap-fabric-$minecraftVersion:${property("xaerominimap_version")}")
 
     // https://modrinth.com/mod/dev-auth-neo
     localRuntime("net.litetex.mcm:dev-auth-neo:${property("dev_auth_neo_version")}")
@@ -59,6 +61,7 @@ dependencies {
 tasks.processResources {
     val props = mapOf(
         "version" to project.version.toString(),
+        "loader_version" to project.property("loader_version") as String,
         "minecraft_dependency" to project.property("minecraft_dependency") as String
     )
     inputs.properties(props)
