@@ -28,7 +28,8 @@ Package root: `de.rettichlp.therettingtoncompanion`
 
 Mixin configuration lives in `src/main/resources/the-rettington-companion.mixins.json` — every new mixin class must be registered
 there.
-Minecraft/Loader/Fabric API and dependency versions live in `gradle.properties` — don't hardcode them elsewhere.
+Loader and Loom versions live in `gradle.properties`, Fabric API and other version specific dependencies in
+`versions/<minecraft version>/gradle.properties`.
 
 ## Branching & pull requests
 
@@ -66,9 +67,10 @@ it makes sense.
 
 ## Testing your changes
 
-`./gradlew build` verifies the project compiles and packages correctly. Automated tests don't cover GUI and in-game behavior, so run
-the client with `./gradlew runClient` (or the Fabric Loom `client` run configuration in IntelliJ, picked up after a Gradle sync) and
-check the change manually in a world before opening a PR.
+`./gradlew build` verifies the project compiles and packages correctly for all versions. Automated tests don't cover GUI and in-game
+behavior, so run the client with `./gradlew :<Minecraft version>:runClient` (or the Fabric Loom `client` run configurations in
+IntelliJ, picked up after a Gradle sync) and check the change manually in a world before opening a PR. All versions share the `run/`
+directory, so don't open a world in an older version once it has been opened in a newer one.
 
 ## Reporting bugs / requesting features
 

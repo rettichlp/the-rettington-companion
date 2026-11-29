@@ -5,8 +5,14 @@ plugins {
     `maven-publish`
 }
 
-version = providers.gradleProperty("mod_version").get()
-group = providers.gradleProperty("maven_group").get()
+val minecraftVersion = sc.current.version
+
+version = "${property("mod_version")}+$minecraftVersion"
+group = property("maven_group") as String
+
+base {
+    archivesName = rootProject.name
+}
 
 repositories {
     // Add repositories to retrieve artifacts from in here.
@@ -28,34 +34,37 @@ repositories {
 }
 
 dependencies {
-    // To change the versions see the gradle.properties file
-    minecraft("com.mojang:minecraft:${providers.gradleProperty("minecraft_version").get()}")
+    // To change the versions see the gradle.properties files
+    minecraft("com.mojang:minecraft:$minecraftVersion")
 
-    implementation("net.fabricmc:fabric-loader:${providers.gradleProperty("loader_version").get()}")
+    implementation("net.fabricmc:fabric-loader:${property("loader_version")}")
 
     // Fabric API. This is technically optional, but you probably want it anyway.
-    implementation("net.fabricmc.fabric-api:fabric-api:${providers.gradleProperty("fabric_api_version").get()}")
+    implementation("net.fabricmc.fabric-api:fabric-api:${property("fabric_api_version")}")
 
     // https://mvnrepository.com/artifact/org.projectlombok/lombok
     compileOnly("org.projectlombok:lombok:1.18.48")
     annotationProcessor("org.projectlombok:lombok:1.18.48")
 
     // https://github.com/TerraformersMC/ModMenu
-    compileOnly("com.terraformersmc:modmenu:${providers.gradleProperty("modmenu_version").get()}")
+    compileOnly("com.terraformersmc:modmenu:${property("modmenu_version")}")
 
     // https://modrinth.com/mod/xaeros-minimap
-    compileOnly("xaero.minimap:xaerominimap-fabric-${providers.gradleProperty("minecraft_version").get()}:${providers.gradleProperty("xaerominimap_version").get()}")
+    compileOnly("xaero.minimap:xaerominimap-fabric-$minecraftVersion:${property("xaerominimap_version")}")
 
     // https://modrinth.com/mod/dev-auth-neo
-    localRuntime("net.litetex.mcm:dev-auth-neo:1.2.0")
+    localRuntime("net.litetex.mcm:dev-auth-neo:${property("dev_auth_neo_version")}")
 }
 
 tasks.processResources {
-    val version = version
-    inputs.property("version", version)
+    val props = mapOf(
+        "version" to project.version.toString(),
+        "minecraft_dependency" to project.property("minecraft_dependency") as String
+    )
+    inputs.properties(props)
 
     filesMatching("fabric.mod.json") {
-        expand("version" to version)
+        expand(props)
     }
 }
 
@@ -74,12 +83,25 @@ java {
 }
 
 tasks.jar {
-    val projectName = project.name
+    val projectName = rootProject.name
     inputs.property("projectName", projectName)
 
-    from("LICENSE") {
+    from(rootProject.file("LICENSE")) {
         rename { "${it}_$projectName" }
     }
+}
+
+// Collects the jars of all versions in the build directory of the root project
+val collectJars by tasks.registering(Copy::class) {
+    group = "build"
+    description = "Copies the mod jars into the build directory of the root project."
+
+    from(tasks.jar, tasks.named("sourcesJar"))
+    into(rootProject.layout.buildDirectory.dir("libs"))
+}
+
+tasks.build {
+    dependsOn(collectJars)
 }
 
 // configure the maven publication
@@ -102,6 +124,8 @@ publishing {
 loom {
     runs {
         named("client") {
+            // Shares the run directory between all versions
+            runDir = "../../run"
             property("devauth.enabled", "1")
         }
     }
