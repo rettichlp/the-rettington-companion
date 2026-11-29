@@ -26,6 +26,7 @@ import static java.lang.String.CASE_INSENSITIVE_ORDER;
 import static java.util.Comparator.comparing;
 import static java.util.Comparator.reverseOrder;
 import static net.minecraft.client.resources.sounds.SimpleSoundInstance.forUI;
+import static net.minecraft.core.component.DataComponents.BUNDLE_CONTENTS;
 import static net.minecraft.core.registries.BuiltInRegistries.ITEM;
 import static net.minecraft.network.chat.Component.translatable;
 import static net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GENERIC;
@@ -192,7 +193,11 @@ public class InventoryService {
     // picks up the source stack, clicks the target (swap or merge) and puts the remainder back into the source slot
     private void swapOrMerge(@NonNull MultiPlayerGameMode gameMode, @NonNull AbstractContainerMenu menu, @NonNull Slot source, @NonNull Slot target) {
         gameMode.handleContainerInput(menu.containerId, source.index, 0, PICKUP, player());
-        gameMode.handleContainerInput(menu.containerId, target.index, 0, PICKUP, player());
+
+        boolean involvesBundle = target.hasItem() && (menu.getCarried().has(BUNDLE_CONTENTS) || target.getItem().has(BUNDLE_CONTENTS));
+        // a left click would insert into a bundle instead of swapping, a right click between two occupied stacks always swaps
+        gameMode.handleContainerInput(menu.containerId, target.index, involvesBundle ? 1 : 0, PICKUP, player());
+
         if (!menu.getCarried().isEmpty()) {
             gameMode.handleContainerInput(menu.containerId, source.index, 0, PICKUP, player());
         }
