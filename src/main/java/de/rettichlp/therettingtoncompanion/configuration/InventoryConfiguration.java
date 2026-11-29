@@ -7,4 +7,5 @@ public class InventoryConfiguration {
 
     private boolean instantQuickMove = true;
     private boolean autoRestock = true;
+    private boolean containerSort = true;
 }
