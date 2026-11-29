@@ -24,6 +24,8 @@ import org.spongepowered.asm.mixin.injection.Inject;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
 import org.spongepowered.asm.mixin.injection.callback.CallbackInfoReturnable;
 
+import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_LEFT;
+import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.configuration;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.CHAT_TAB_BUTTONS;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.FOCUSED_CHAT_TAB;
@@ -109,14 +111,14 @@ public abstract class ChatScreenMixin extends Screen {
                 continue;
             }
 
-            if (event.button() == 1 && chatTabButton.getChatTab() instanceof CustomChatTab customChatTab) {
+            if (event.button() == MOUSE_BUTTON_RIGHT && chatTabButton.getChatTab() instanceof CustomChatTab customChatTab) {
                 closeContextMenu();
                 this.minecraft.gui.setScreen(new ChatTabPopupScreen(this, customChatTab));
                 cir.setReturnValue(true);
                 return;
             }
 
-            if (event.button() == 0) {
+            if (event.button() == MOUSE_BUTTON_LEFT) {
                 cir.setReturnValue(chatTabButton.mouseClicked(event, doubleClick));
                 return;
             }
@@ -129,7 +131,7 @@ public abstract class ChatScreenMixin extends Screen {
             return;
         }
 
-        if (event.button() == 1) {
+        if (event.button() == MOUSE_BUTTON_RIGHT) {
             openContextMenu(hoveredGuiMessage, mouseX, mouseY);
             cir.setReturnValue(true);
         } else {
