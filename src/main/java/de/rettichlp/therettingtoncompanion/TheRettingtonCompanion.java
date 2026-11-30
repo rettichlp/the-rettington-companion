@@ -18,7 +18,9 @@ import static com.mojang.blaze3d.platform.InputConstants.KEY_F12;
 import static com.mojang.blaze3d.platform.InputConstants.KEY_G;
 import static com.mojang.blaze3d.platform.InputConstants.KEY_H;
 import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
+import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.applyFocusedChatTabMessages;
 import static net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING;
+import static net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK;
 import static net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping;
 import static net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN;
 import static net.minecraft.client.KeyMapping.Category.register;
@@ -65,16 +67,17 @@ public class TheRettingtonCompanion implements ModInitializer {
                 chatLogService.loadChatLog();
             }
 
+            // which chat tabs are available depends on the server
+            applyFocusedChatTabMessages();
+
             if (configuration.chat().isKeepMessagesOnDisconnect()) {
                 sendWorldInfoOnJoin(minecraft);
             }
         });
 
-        CLIENT_STOPPING.register(_ -> {
-            if (configuration.chat().isSaveChatLog()) {
-                chatLogService.saveChatLog();
-            }
-        });
+        END_CLIENT_TICK.register(_ -> chatLogService.tick());
+
+        CLIENT_STOPPING.register(_ -> chatLogService.saveChatLog());
     }
 
     /**

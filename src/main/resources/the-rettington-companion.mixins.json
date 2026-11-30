@@ -21,6 +21,7 @@
     "ChatScreenMixin",
     "ContextualBarMixin",
     "EquipmentLayerRendererMixin",
+    "GuiMessageMixin",
     "HudMixin",
     "KeyboardHandlerMixin",
     "LevelMixin",
