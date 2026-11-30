@@ -1,11 +1,11 @@
 package de.rettichlp.therettingtoncompanion.mixin;
 
 import de.rettichlp.therettingtoncompanion.configuration.VisualsConfiguration;
+import de.rettichlp.therettingtoncompanion.integrations.XaeroMinimapIntegration;
 import de.rettichlp.therettingtoncompanion.models.GammaPreset;
 import net.minecraft.client.KeyboardHandler;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.input.KeyEvent;
-import net.minecraft.world.effect.MobEffectInstance;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,14 +20,13 @@ import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.GAMMA_P
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.SCREENSHOT_KEY;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.configuration;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.notificationService;
-import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.player;
+import static de.rettichlp.therettingtoncompanion.integrations.XaeroMinimapIntegration.hideMinimap;
 import static de.rettichlp.therettingtoncompanion.utils.ModUtils.delayedAction;
 import static de.rettichlp.therettingtoncompanion.utils.ScreenshotUtils.takeImgurScreenshot;
 import static de.rettichlp.therettingtoncompanion.utils.ScreenshotUtils.uploadImageToImgur;
 import static java.awt.Color.CYAN;
 import static net.minecraft.network.chat.Component.translatable;
 import static org.spongepowered.asm.mixin.injection.At.Shift.AFTER;
-import static xaero.common.effect.Effects.NO_MINIMAP;
 
 @Mixin(KeyboardHandler.class)
 public abstract class KeyboardHandlerMixin {
@@ -43,7 +42,7 @@ public abstract class KeyboardHandlerMixin {
     private void trc$keyPressInvoke(long handle, int action, KeyEvent event, CallbackInfo ci) {
         // support focused chat
         if (SCREENSHOT_KEY.matches(event)) {
-            player().addEffect(new MobEffectInstance(NO_MINIMAP, -1, 0, false, false, false));
+            hideMinimap();
 
             delayedAction(() -> takeImgurScreenshot().thenAccept(file -> {
                 CompletableFuture<String> futureImageLink = uploadImageToImgur(file.toPath());
@@ -53,7 +52,7 @@ public abstract class KeyboardHandlerMixin {
                 });
             }), 100);
 
-            delayedAction(() -> player().removeEffect(NO_MINIMAP), 1000);
+            delayedAction(XaeroMinimapIntegration::showMinimap, 1000);
         }
 
         // only with closed chat
