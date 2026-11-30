@@ -2,6 +2,7 @@ import org.gradle.api.JavaVersion.VERSION_25
 
 plugins {
     id("net.fabricmc.fabric-loom")
+    id("me.modmuss50.mod-publish-plugin") version "2.2.1"
     `maven-publish`
 }
 
@@ -105,6 +106,31 @@ val collectJars by tasks.registering(Copy::class) {
 
 tasks.build {
     dependsOn(collectJars)
+}
+
+// configure the Modrinth publication
+publishMods {
+    val modVersion = property("mod_version") as String
+    val changelogFile = rootProject.layout.projectDirectory.file("changelogs/$modVersion.md")
+
+    file = tasks.jar.flatMap { it.archiveFile }
+    displayName = "The Rettington Companion ${project.version}"
+    changelog = providers.fileContents(changelogFile).asText.orElse("")
+    type = STABLE
+    modLoaders.add("fabric")
+    dryRun = providers.gradleProperty("publishDryRun").isPresent
+
+    modrinth {
+        accessToken = providers.environmentVariable("MODRINTH_TOKEN")
+        projectId = "mIz55oU8"
+        minecraftVersions.add(minecraftVersion)
+        environment = CLIENT_ONLY
+        additionalFile(tasks.named("sourcesJar")) {
+            type = SOURCES_JAR
+        }
+        requires("fabric-api")
+        optional("modmenu")
+    }
 }
 
 // configure the maven publication

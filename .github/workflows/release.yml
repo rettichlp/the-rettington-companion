@@ -12,7 +12,7 @@ run-name: Build+${{ github.run_number }} release/${{ inputs.version }}
 
 concurrency:
   group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 permissions:
   contents: write
@@ -27,6 +27,21 @@ jobs:
     - uses: actions/checkout@v7
       with:
         fetch-depth: 0
+
+    - name: Check release prerequisites
+      env:
+        VERSION: ${{ inputs.version }}
+        MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+      run: |
+        if ! grep -q '[^[:space:]]' "changelogs/$VERSION.md"; then
+          echo "::error::The changelog changelogs/$VERSION.md is missing or empty"
+          exit 1
+        fi
+
+        if [ -z "$MODRINTH_TOKEN" ]; then
+          echo "::error::The secret MODRINTH_TOKEN is not set"
+          exit 1
+        fi
 
     - name: Set up JDK
       uses: actions/setup-java@v6
@@ -56,5 +71,11 @@ jobs:
             --target main \
             --repo="$GITHUB_REPOSITORY" \
             --title="$tag" \
-            --generate-notes \
+            --notes-file="changelogs/$tag.md" \
             build/libs/*.jar
+
+    - name: Publish to Modrinth
+      env:
+        MODRINTH_TOKEN: ${{ secrets.MODRINTH_TOKEN }}
+        VERSION: ${{ inputs.version }}
+      run: ./gradlew publishMods -Pmod_version="$VERSION" --full-stacktrace

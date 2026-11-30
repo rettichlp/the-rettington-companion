@@ -51,6 +51,20 @@ title must be `Release x.y.z`.
 Releases are cut from `main` via the Release GitHub Actions workflow — you don't need to do anything for that as a
 contributor.
 
+## Releasing
+
+1. Write the changelog to `changelogs/x.y.z.md` and make sure it is on `main` with the release, e.g. as part of the
+   release pull request. It is used as is for the GitHub release and on Modrinth.
+2. Run the Release workflow on `main` with the version `x.y.z`. It creates the GitHub release and publishes one Modrinth
+   version per supported Minecraft version (`x.y.z+<Minecraft version>`).
+
+The workflow needs the repository secret `MODRINTH_TOKEN`, a Modrinth personal access token that is allowed to create
+versions. `./gradlew publishMods -PpublishDryRun -Pmod_version=x.y.z` runs the publication without uploading anything.
+
+If publishing to Modrinth fails, the GitHub release already exists, so running the whole workflow again fails. Check
+which versions are already on Modrinth and only publish the missing ones locally with
+`./gradlew :<Minecraft version>:publishModrinth -Pmod_version=x.y.z` and `MODRINTH_TOKEN` set.
+
 ## Code style
 
 The project has a fixed IntelliJ code style and inspection profile; please stick to it rather than your editor's
