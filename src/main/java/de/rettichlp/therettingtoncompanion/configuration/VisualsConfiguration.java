@@ -28,7 +28,7 @@ import static net.minecraft.network.chat.TextColor.GRAY;
 public class VisualsConfiguration {
 
     public static final int DEFAULT_DAMAGE_OVERLAY_COLOR = 0xFF0000;
-    public static final int DEFAULT_DAMAGE_OVERLAY_OPACITY = 70;
+    public static final int DEFAULT_DAMAGE_OVERLAY_OPACITY = 30;
     public static final int CUSTOM_CROSSHAIR_SIZE = 15;
 
     private boolean showArmorHud = true;
