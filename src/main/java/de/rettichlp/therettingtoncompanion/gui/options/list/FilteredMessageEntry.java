@@ -27,7 +27,6 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.configuration;
-import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.player;
 import static de.rettichlp.therettingtoncompanion.gui.OnOffCycleButtonEntry.OFF;
 import static de.rettichlp.therettingtoncompanion.gui.OnOffCycleButtonEntry.ON;
 import static de.rettichlp.therettingtoncompanion.gui.screens.SoundSelectionPopupScreen.isValidSoundIdentifier;
@@ -197,7 +196,7 @@ public class FilteredMessageEntry extends AbstractEntry {
         }
 
         private static boolean matchesDefaultFilteredMessage(@NonNull FilteredMessage defaultFilteredMessage, String message) {
-            return defaultFilteredMessage.isActive() && message.toLowerCase().contains(player().getGameProfile().name().toLowerCase());
+            return defaultFilteredMessage.isActive() && message.toLowerCase().contains(Minecraft.getInstance().getUser().getName().toLowerCase());
         }
     }
 }
