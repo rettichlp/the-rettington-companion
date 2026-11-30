@@ -4,8 +4,8 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.Window;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import de.rettichlp.therettingtoncompanion.chat.AbstractChatTab;
 import de.rettichlp.therettingtoncompanion.chat.CustomChatTab;
 import de.rettichlp.therettingtoncompanion.gui.ChatTabButton;
@@ -22,7 +22,6 @@ import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.player.LocalPlayer;
 import net.minecraft.network.chat.Component;
 import net.minecraft.resources.Identifier;
-import net.minecraft.util.ARGB;
 import net.minecraft.util.profiling.Profiler;
 import net.minecraft.world.effect.MobEffectInstance;
 import net.minecraft.world.entity.player.Player;
@@ -72,6 +71,7 @@ import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 import static net.minecraft.network.chat.Component.literal;
 import static net.minecraft.network.chat.TextColor.DARK_AQUA;
 import static net.minecraft.network.chat.TextColor.DARK_GRAY;
+import static net.minecraft.util.ARGB.multiplyAlpha;
 import static net.minecraft.world.entity.EquipmentSlot.CHEST;
 import static net.minecraft.world.entity.EquipmentSlot.FEET;
 import static net.minecraft.world.entity.EquipmentSlot.HEAD;
@@ -257,7 +257,7 @@ public abstract class HudMixin {
         if (instance.showIcon()) {
             original.call(graphics, pipeline, sprite, x, y, width, height);
         } else {
-            graphics.blitSprite(pipeline, sprite, x, y, width, height, ARGB.multiplyAlpha(-1, EFFECT_HIDDEN_ICON_ALPHA));
+            graphics.blitSprite(pipeline, sprite, x, y, width, height, multiplyAlpha(-1, EFFECT_HIDDEN_ICON_ALPHA));
         }
     }
 

@@ -22,6 +22,7 @@ import static de.rettichlp.therettingtoncompanion.configuration.VisualsConfigura
 import static de.rettichlp.therettingtoncompanion.gui.screens.TRCOptionsScreen.SPACING_HORIZONTAL;
 import static de.rettichlp.therettingtoncompanion.gui.screens.TRCOptionsScreen.SPACING_VERTICAL;
 import static de.rettichlp.therettingtoncompanion.services.VisualsService.VANILLA_TEXT_COLORS;
+import static java.awt.Color.WHITE;
 import static java.util.Arrays.fill;
 import static net.minecraft.client.gui.layouts.FrameLayout.centerInRectangle;
 import static net.minecraft.client.gui.layouts.LinearLayout.horizontal;
@@ -31,10 +32,11 @@ import static net.minecraft.network.chat.CommonComponents.GUI_CANCEL;
 import static net.minecraft.network.chat.CommonComponents.GUI_DONE;
 import static net.minecraft.network.chat.Component.empty;
 import static net.minecraft.network.chat.Component.translatable;
+import static net.minecraft.resources.Identifier.withDefaultNamespace;
 
 public class CrosshairEditorScreen extends Screen {
 
-    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("popup/background");
+    private static final Identifier BACKGROUND_SPRITE = withDefaultNamespace("popup/background");
     private static final int PIXEL_SIZE = 16;
     private static final int PALETTE_COLUMNS = 4;
 
@@ -42,7 +44,7 @@ public class CrosshairEditorScreen extends Screen {
     private final Screen backgroundScreen;
     private final int[] pixels = configuration.visuals().getCustomCrosshairPixels().clone();
 
-    private Color selectedColor = Color.WHITE;
+    private Color selectedColor = WHITE;
     private boolean eraserActive = false;
     private Button eraserButton;
 

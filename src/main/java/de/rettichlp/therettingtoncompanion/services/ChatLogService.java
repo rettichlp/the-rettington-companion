@@ -2,11 +2,9 @@ package de.rettichlp.therettingtoncompanion.services;
 
 import com.google.gson.JsonElement;
 import com.google.gson.JsonParseException;
-import com.google.gson.JsonParser;
 import com.google.gson.stream.JsonReader;
 import com.google.gson.stream.MalformedJsonException;
 import com.mojang.serialization.DynamicOps;
-import com.mojang.serialization.JsonOps;
 import de.rettichlp.therettingtoncompanion.models.ChatLogEntry;
 import de.rettichlp.therettingtoncompanion.models.MessageMeta;
 import net.fabricmc.loader.api.FabricLoader;
@@ -17,7 +15,6 @@ import net.minecraft.client.multiplayer.chat.GuiMessageSource;
 import net.minecraft.client.multiplayer.chat.GuiMessageTag;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
-import net.minecraft.network.chat.Style;
 import org.jspecify.annotations.NonNull;
 import org.jspecify.annotations.Nullable;
 
@@ -26,7 +23,6 @@ import java.io.IOException;
 import java.io.Reader;
 import java.io.Writer;
 import java.nio.file.AtomicMoveNotSupportedException;
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.time.LocalDateTime;
 import java.util.ArrayList;
@@ -35,6 +31,8 @@ import java.util.Optional;
 import java.util.concurrent.CompletableFuture;
 import java.util.concurrent.ExecutorService;
 
+import static com.google.gson.JsonParser.parseReader;
+import static com.mojang.serialization.JsonOps.INSTANCE;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.LOGGER;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.configuration;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.addHistory;
@@ -42,15 +40,24 @@ import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.classifyHistor
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.getAllMessages;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.getMessageMeta;
 import static de.rettichlp.therettingtoncompanion.utils.ModUtils.GSON_COMPACT;
+import static java.lang.Math.max;
 import static java.nio.charset.StandardCharsets.UTF_8;
+import static java.nio.file.Files.copy;
+import static java.nio.file.Files.exists;
+import static java.nio.file.Files.move;
+import static java.nio.file.Files.newBufferedReader;
+import static java.nio.file.Files.newBufferedWriter;
 import static java.nio.file.StandardCopyOption.ATOMIC_MOVE;
 import static java.nio.file.StandardCopyOption.REPLACE_EXISTING;
 import static java.time.format.DateTimeFormatter.ofPattern;
+import static java.util.concurrent.CompletableFuture.runAsync;
 import static java.util.concurrent.Executors.newSingleThreadExecutor;
+import static net.minecraft.client.multiplayer.chat.GuiMessageSource.SYSTEM_CLIENT;
 import static net.minecraft.network.chat.Component.empty;
 import static net.minecraft.network.chat.Component.literal;
 import static net.minecraft.network.chat.Component.translatable;
 import static net.minecraft.network.chat.ComponentSerialization.CODEC;
+import static net.minecraft.network.chat.Style.EMPTY;
 
 public class ChatLogService {
 
@@ -79,7 +86,7 @@ public class ChatLogService {
             return true;
         }
 
-        if (!Files.exists(CHAT_LOG_PATH)) {
+        if (!exists(CHAT_LOG_PATH)) {
             this.chatLogLoaded = true;
             return true;
         }
@@ -87,11 +94,11 @@ public class ChatLogService {
         List<ChatLogEntry> chatLogEntries = new ArrayList<>();
         boolean damaged = false;
 
-        try (Reader reader = Files.newBufferedReader(CHAT_LOG_PATH, UTF_8); JsonReader jsonReader = new JsonReader(reader)) {
+        try (Reader reader = newBufferedReader(CHAT_LOG_PATH, UTF_8); JsonReader jsonReader = new JsonReader(reader)) {
             jsonReader.beginArray();
             while (jsonReader.hasNext()) {
                 // parse the entries one by one, so a single broken entry or a cut off file doesn't discard everything
-                Optional<ChatLogEntry> chatLogEntry = readEntry(JsonParser.parseReader(jsonReader));
+                Optional<ChatLogEntry> chatLogEntry = readEntry(parseReader(jsonReader));
                 chatLogEntry.ifPresent(chatLogEntries::add);
                 damaged |= chatLogEntry.isEmpty();
             }
@@ -109,7 +116,7 @@ public class ChatLogService {
         int maxMessages = configuration.chat().getEffectiveMaxChatMessages();
 
         // only the newest messages fit into the chat
-        for (ChatLogEntry chatLogEntry : chatLogEntries.subList(Math.max(0, chatLogEntries.size() - maxMessages), chatLogEntries.size())) {
+        for (ChatLogEntry chatLogEntry : chatLogEntries.subList(max(0, chatLogEntries.size() - maxMessages), chatLogEntries.size())) {
             Optional<GuiMessage> message = toMessage(chatLogEntry, guiTicks);
             message.ifPresent(messages::add);
             damaged |= message.isEmpty();
@@ -160,7 +167,7 @@ public class ChatLogService {
         return tryEncode(ops, content)
                 // keep colors and formatting, but drop the hover texts that can't be serialized
                 .or(() -> tryEncode(ops, withoutBrokenHoverEvents(ops, content)))
-                .orElseGet(() -> CODEC.encodeStart(JsonOps.INSTANCE, literal(content.getString())).getOrThrow());
+                .orElseGet(() -> CODEC.encodeStart(INSTANCE, literal(content.getString())).getOrThrow());
     }
 
     private @NonNull Optional<CompletableFuture<Void>> save() {
@@ -174,21 +181,21 @@ public class ChatLogService {
                 .toList();
 
         this.unsavedChanges = false;
-        return Optional.of(CompletableFuture.runAsync(() -> write(chatLogEntries), WRITER));
+        return Optional.of(runAsync(() -> write(chatLogEntries), WRITER));
     }
 
     private void write(@NonNull List<ChatLogEntry> chatLogEntries) {
         Path temporaryPath = CHAT_LOG_PATH.resolveSibling(CHAT_LOG_PATH.getFileName() + ".tmp");
 
         try {
-            try (Writer writer = Files.newBufferedWriter(temporaryPath, UTF_8)) {
+            try (Writer writer = newBufferedWriter(temporaryPath, UTF_8)) {
                 GSON_COMPACT.toJson(chatLogEntries, writer);
             }
 
             try {
-                Files.move(temporaryPath, CHAT_LOG_PATH, ATOMIC_MOVE, REPLACE_EXISTING);
+                move(temporaryPath, CHAT_LOG_PATH, ATOMIC_MOVE, REPLACE_EXISTING);
             } catch (AtomicMoveNotSupportedException e) {
-                Files.move(temporaryPath, CHAT_LOG_PATH, REPLACE_EXISTING);
+                move(temporaryPath, CHAT_LOG_PATH, REPLACE_EXISTING);
             }
 
             LOGGER.debug("Saved {} chat messages to {}", chatLogEntries.size(), CHAT_LOG_PATH);
@@ -225,7 +232,7 @@ public class ChatLogService {
             return Optional.empty();
         }
 
-        GuiMessageSource source = chatLogEntry.getSource() != null ? chatLogEntry.getSource() : GuiMessageSource.SYSTEM_CLIENT;
+        GuiMessageSource source = chatLogEntry.getSource() != null ? chatLogEntry.getSource() : SYSTEM_CLIENT;
         GuiMessage message = new GuiMessage(guiTicks, content, null, source, LOADED_FROM_PREVIOUS_SESSION_TAG);
         // the original content is kept, so nothing gets lost if it couldn't be decoded completely with the current registries
         classifyHistoryMessage(message, chatLogEntry);
@@ -236,7 +243,7 @@ public class ChatLogService {
         Path backupPath = CHAT_LOG_PATH.resolveSibling(CHAT_LOG_PATH.getFileName() + ".backup-" + LocalDateTime.now().format(ofPattern("yyyyMMdd-HHmmss-SSS")));
 
         try {
-            Files.copy(CHAT_LOG_PATH, backupPath);
+            copy(CHAT_LOG_PATH, backupPath);
             LOGGER.warn("Not all messages of the chat log could be loaded, the original file has been saved to {}", backupPath);
             return true;
         } catch (IOException e) {
@@ -247,7 +254,7 @@ public class ChatLogService {
 
     private @NonNull DynamicOps<JsonElement> jsonOps() {
         ClientPacketListener connection = Minecraft.getInstance().getConnection();
-        return connection != null ? connection.registryAccess().createSerializationContext(JsonOps.INSTANCE) : JsonOps.INSTANCE;
+        return connection != null ? connection.registryAccess().createSerializationContext(INSTANCE) : INSTANCE;
     }
 
     private @NonNull Optional<JsonElement> tryEncode(DynamicOps<JsonElement> ops, Component content) {
@@ -274,7 +281,7 @@ public class ChatLogService {
             boolean encodable = tryEncode(ops, literal(segment).setStyle(style)).isPresent();
             result.append(literal(segment).setStyle(encodable ? style : style.withHoverEvent(null)));
             return Optional.empty();
-        }, Style.EMPTY);
+        }, EMPTY);
         return result;
     }
 }

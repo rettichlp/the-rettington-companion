@@ -29,10 +29,11 @@ import static net.minecraft.network.chat.Component.literal;
 import static net.minecraft.network.chat.Component.translatable;
 import static net.minecraft.network.chat.TextColor.GRAY;
 import static net.minecraft.resources.Identifier.parse;
+import static net.minecraft.resources.Identifier.withDefaultNamespace;
 
 public class SoundSelectionPopupScreen extends Screen {
 
-    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("popup/background");
+    private static final Identifier BACKGROUND_SPRITE = withDefaultNamespace("popup/background");
 
     private final LinearLayout layout = vertical().spacing(SPACING_VERTICAL);
 

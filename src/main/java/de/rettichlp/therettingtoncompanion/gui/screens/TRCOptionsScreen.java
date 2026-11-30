@@ -153,9 +153,7 @@ public class TRCOptionsScreen extends Screen {
         rebuildMessageClassification();
     }
 
-    /**
-     * @see net.minecraft.client.gui.components.AbstractSelectionList#extractListSeparators(GuiGraphicsExtractor)
-     */
+    // based on AbstractSelectionList#extractListSeparators
     protected void extractListSeparators(@NonNull GuiGraphicsExtractor graphics) {
         Identifier headerSeparator = this.minecraft.level == null ? HEADER_SEPARATOR : INWORLD_HEADER_SEPARATOR;
         Identifier footerSeparator = this.minecraft.level == null ? FOOTER_SEPARATOR : INWORLD_FOOTER_SEPARATOR;
@@ -163,9 +161,7 @@ public class TRCOptionsScreen extends Screen {
         graphics.blit(GUI_TEXTURED, footerSeparator, this.layout.getX(), this.layout.getHeight() - this.layout.getFooterHeight(), 0.0F, 0.0F, this.layout.getWidth(), 2, 32, 2);
     }
 
-    /**
-     * @see net.minecraft.client.gui.components.AbstractSelectionList#extractListBackground(GuiGraphicsExtractor)
-     */
+    // based on AbstractSelectionList#extractListBackground
     protected void extractListBackground(@NonNull GuiGraphicsExtractor graphics) {
         Identifier menuListBackground = this.minecraft.level == null ? MENU_LIST_BACKGROUND : INWORLD_MENU_LIST_BACKGROUND;
         graphics.blit(GUI_TEXTURED, menuListBackground, this.layout.getX(), this.layout.getHeaderHeight(), 0.0F, 0.0F, this.layout.getWidth(), this.layout.getContentHeight(), 32, 32);

@@ -169,7 +169,9 @@ public abstract class ChatComponentMixin {
     // vanilla builds the displayed lines here, e.g. after the chat was resized or a message was deleted
     @WrapOperation(method = "refreshTrimmedMessages",
                    at = @At(value = "INVOKE", target = "Ljava/util/function/Predicate;test(Ljava/lang/Object;)Z"))
-    private boolean trc$refreshTrimmedMessagesFilter(Predicate<Object> instance, Object message, @NonNull Operation<Boolean> original) {
+    private boolean trc$refreshTrimmedMessagesFilter(Predicate<Object> instance,
+                                                     Object message,
+                                                     @NonNull Operation<Boolean> original) {
         return original.call(instance, message) && isMessageVisible((GuiMessage) message);
     }
 
@@ -183,11 +185,6 @@ public abstract class ChatComponentMixin {
         }
 
         return removedMessage;
-    }
-
-    @Inject(method = "createDeletedMarker", at = @At("RETURN"))
-    private static void trc$createDeletedMarkerReturn(GuiMessage message, @NonNull CallbackInfoReturnable<GuiMessage> cir) {
-        classifyDeletedMarker(message, cir.getReturnValue());
     }
 
     // vanilla limits the displayed lines, which would cut off old messages as soon as some need more than one line. The number of
@@ -214,6 +211,11 @@ public abstract class ChatComponentMixin {
                    at = @At(value = "INVOKE", target = "Lnet/minecraft/client/gui/components/ChatComponent;getHeight(D)I"))
     private int trc$getHeight(double pct, Operation<Integer> original) {
         return getHeight(CHAT_PEEK_KEY.isDown() ? this.minecraft.options.chatHeightFocused().get() : pct);
+    }
+
+    @Inject(method = "createDeletedMarker", at = @At("RETURN"))
+    private static void trc$createDeletedMarkerReturn(GuiMessage message, @NonNull CallbackInfoReturnable<GuiMessage> cir) {
+        classifyDeletedMarker(message, cir.getReturnValue());
     }
 
     @ModifyConstant(method = "getWidth(D)I", constant = @Constant(doubleValue = 280.0D))

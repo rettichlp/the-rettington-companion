@@ -6,7 +6,6 @@ import de.rettichlp.therettingtoncompanion.services.InventoryService;
 import de.rettichlp.therettingtoncompanion.services.NotificationService;
 import de.rettichlp.therettingtoncompanion.services.VisualsService;
 import de.rettichlp.therettingtoncompanion.services.WidgetService;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -80,13 +79,6 @@ public class TheRettingtonCompanion implements ModInitializer {
         CLIENT_STOPPING.register(_ -> chatLogService.saveChatLog());
     }
 
-    /**
-     * Sends the world information (server name or save file name) to the player when they join a server or single-player world.
-     * Displays the world information as a chat message formatted with specific colors.
-     *
-     * @param minecraft The Minecraft client instance. Used to determine whether the player is in a single-player world or a server,
-     *                  and to retrieve the necessary information for the current world.
-     */
     private void sendWorldInfoOnJoin(@NonNull Minecraft minecraft) {
         String worldName = "?";
 

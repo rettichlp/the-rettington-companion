@@ -2,7 +2,6 @@ package de.rettichlp.therettingtoncompanion.utils;
 
 import com.google.gson.JsonElement;
 import net.minecraft.client.Minecraft;
-import net.minecraft.util.Util;
 import org.jspecify.annotations.NonNull;
 
 import java.io.File;
@@ -33,6 +32,7 @@ import static net.minecraft.client.Screenshot.SCREENSHOT_DIR;
 import static net.minecraft.client.Screenshot.takeScreenshot;
 import static net.minecraft.network.chat.Component.translatable;
 import static net.minecraft.util.Util.getFilenameFormattedDateTime;
+import static net.minecraft.util.Util.ioPool;
 
 public class ScreenshotUtils {
 
@@ -48,9 +48,9 @@ public class ScreenshotUtils {
         screenshotsDirectory.mkdirs();
 
         takeScreenshot(minecraft.gameRenderer.mainRenderTarget(), nativeImage -> {
-            File screenshotFile = getFile(screenshotsDirectory);
+            File screenshotFile = getUniqueScreenshotFile(screenshotsDirectory);
 
-            Util.ioPool().execute(() -> {
+            ioPool().execute(() -> {
                 try {
                     nativeImage.writeToFile(screenshotFile);
                     notificationService.sendNotification(translatable("screenshot.success", screenshotFile.getName()), WHITE, 5000);
@@ -121,7 +121,7 @@ public class ScreenshotUtils {
         return byteBuilder.toByteArray();
     }
 
-    private static File getFile(File picDir) {
+    private static File getUniqueScreenshotFile(File picDir) {
         String name = getFilenameFormattedDateTime();
         int count = 1;
         File file;
