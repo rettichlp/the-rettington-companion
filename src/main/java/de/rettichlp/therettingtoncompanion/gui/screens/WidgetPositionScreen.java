@@ -40,7 +40,11 @@ public class WidgetPositionScreen extends Screen {
         if (this.selectedWidget != null) {
             FormattedCharSequence visualOrderText = literal("x: " + mouseX + " y: " + mouseY).getVisualOrderText();
             ClientTooltipComponent clientTooltipComponent = create(visualOrderText);
-            graphics.tooltip(this.minecraft.font, List.of(clientTooltipComponent), mouseX, mouseY, INSTANCE, null);
+            //? if <26.3 {
+            /*graphics.tooltip(this.minecraft.font, List.of(clientTooltipComponent), mouseX, mouseY, INSTANCE, null);
+            *///?} else {
+            graphics.tooltip(this.minecraft.font, List.of(clientTooltipComponent), mouseX, mouseY, INSTANCE, null, false);
+            //?}
         }
     }
 

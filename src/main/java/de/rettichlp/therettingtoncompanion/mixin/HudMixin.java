@@ -4,7 +4,7 @@ import com.llamalad7.mixinextras.injector.ModifyExpressionValue;
 import com.llamalad7.mixinextras.injector.wrapoperation.Operation;
 import com.llamalad7.mixinextras.injector.wrapoperation.WrapOperation;
 import com.llamalad7.mixinextras.sugar.Local;
-import com.mojang.blaze3d.pipeline.RenderPipeline;
+import com.mojang.renderpearl.api.pipeline.RenderPipeline;
 import com.mojang.blaze3d.platform.Window;
 import de.rettichlp.therettingtoncompanion.chat.AbstractChatTab;
 import de.rettichlp.therettingtoncompanion.chat.CustomChatTab;
@@ -50,7 +50,9 @@ import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.CHAT_PE
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.configuration;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.inventoryService;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.player;
+import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.visualsService;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.widgetService;
+import static de.rettichlp.therettingtoncompanion.configuration.VisualsConfiguration.CUSTOM_CROSSHAIR_SIZE;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.ADD_CHAT_TAB;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.CHAT_TAB_BUTTONS;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.DEFAULT_CHAT_TAB;
@@ -62,6 +64,8 @@ import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.getChatRight;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.getChatTopHeight;
 import static java.awt.Color.BLACK;
 import static java.awt.Color.WHITE;
+import static java.lang.Math.ceil;
+import static java.lang.Math.max;
 import static java.lang.String.valueOf;
 import static net.minecraft.client.gui.components.ChatComponent.DisplayMode.FOREGROUND;
 import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
@@ -132,13 +136,13 @@ public abstract class HudMixin {
         Profiler.get().pop();
 
         // render empty inventory space text
-        GameType gameType = player.gameMode();
-        if (configuration.visuals().isShowEmptyInventorySlotCount() && gameType != null && gameType.isSurvival()) {
-            ItemStack mainHandStack = player.getMainHandItem();
-            boolean showSameItemLeftAmount = player.isCrouching() && !mainHandStack.isEmpty();
+        GameType gameType = player().gameMode();
+        if (configuration.visuals().isShowEmptyInventorySlotCount() && gameType != null && gameType.isSurvival() && !this.minecraft.gui.hud.isHidden()) {
+            ItemStack mainHandStack = player().getMainHandItem();
+            boolean showSameItemLeftAmount = player().isCrouching() && !mainHandStack.isEmpty();
             long emptySlotAmount = showSameItemLeftAmount
                     ? inventoryService.getMatchingSlotIds(mainHandStack).size() // retrieve same-item-left number
-                    : player.getInventory().getNonEquipmentItems().stream().filter(ItemStack::isEmpty).count();
+                    : player().getInventory().getNonEquipmentItems().stream().filter(ItemStack::isEmpty).count();
 
             Component text = literal(valueOf(emptySlotAmount));
             int y = graphics.guiHeight() - 46;
@@ -192,6 +196,25 @@ public abstract class HudMixin {
         }
     }
 
+    @WrapOperation(method = "extractCrosshair",
+                   at = @At(value = "INVOKE",
+                            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V",
+                            ordinal = 0))
+    private void trc$extractCrosshairInvoke(GuiGraphicsExtractor graphics,
+                                            RenderPipeline pipeline,
+                                            Identifier sprite,
+                                            int x,
+                                            int y,
+                                            int width,
+                                            int height,
+                                            Operation<Void> original) {
+        if (configuration.visuals().isCustomCrosshairEnabled()) {
+            graphics.blit(GUI_TEXTURED, visualsService.getCustomCrosshairTextureId(), x, y, 0.0F, 0.0F, width, height, CUSTOM_CROSSHAIR_SIZE, CUSTOM_CROSSHAIR_SIZE);
+        } else {
+            original.call(graphics, pipeline, sprite, x, y, width, height);
+        }
+    }
+
     @ModifyVariable(method = "extractPlayerHealth", at = @At("STORE"), name = "vehicleHearts")
     private int trc$renderStatusBarsStore(int vehicleHearts) {
         // always render food
@@ -220,7 +243,7 @@ public abstract class HudMixin {
 
     @WrapOperation(method = "extractEffects",
                    at = @At(value = "INVOKE",
-                            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
+                            target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIII)V"))
     private void trc$wrapOperation$extractEffectsInvoke(GuiGraphicsExtractor graphics,
                                                         RenderPipeline pipeline,
                                                         Identifier sprite,
@@ -240,7 +263,7 @@ public abstract class HudMixin {
 
     @Inject(method = "extractEffects",
             at = @At(value = "INVOKE",
-                     target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/blaze3d/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
+                     target = "Lnet/minecraft/client/gui/GuiGraphicsExtractor;blitSprite(Lcom/mojang/renderpearl/api/pipeline/RenderPipeline;Lnet/minecraft/resources/Identifier;IIIII)V",
                      shift = AFTER))
     private void trc$extractEffectsInvoke(GuiGraphicsExtractor graphics,
                                           DeltaTracker deltaTracker,
@@ -496,7 +519,7 @@ public abstract class HudMixin {
             return "";
         }
 
-        int totalSeconds = (int) Math.ceil(instance.getDuration() / 20.0);
+        int totalSeconds = max(0, (int) ceil(instance.getDuration() / 20.0) - 1);
         if (totalSeconds >= 86400) {
             return (totalSeconds / 86400) + "d";
         } else if (totalSeconds >= 3600) {

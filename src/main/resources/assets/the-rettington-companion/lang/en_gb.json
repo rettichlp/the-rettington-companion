@@ -55,6 +55,8 @@
   "trc.option.inventory.auto_restock.tooltip": "Automatically restocks blocks in your hotbar when you place the last one of a stack",
   "trc.option.inventory.instant_quick_move.label": "Instant quick move",
   "trc.option.inventory.instant_quick_move.tooltip": "Items are moved instantly when using shift and hovering over an item in inventories",
+  "trc.option.inventory.container_sort.label": "Middle click sort",
+  "trc.option.inventory.container_sort.tooltip": "Sorts the hovered container (your inventory, chests, shulker boxes, ...) when you click the middle mouse button",
   "trc.option.inventory.title": "Inventory",
   "trc.option.visuals.show_armor_hud.label": "Show Armor HUD",
   "trc.option.visuals.show_armor_hud.tooltip": "Toggles the display of the armor items on the screen",

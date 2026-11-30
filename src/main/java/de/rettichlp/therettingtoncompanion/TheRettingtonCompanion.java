@@ -6,6 +6,7 @@ import de.rettichlp.therettingtoncompanion.services.InventoryService;
 import de.rettichlp.therettingtoncompanion.services.NotificationService;
 import de.rettichlp.therettingtoncompanion.services.VisualsService;
 import de.rettichlp.therettingtoncompanion.services.WidgetService;
+import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -13,7 +14,10 @@ import net.minecraft.client.player.LocalPlayer;
 import org.jspecify.annotations.NonNull;
 import org.slf4j.Logger;
 
-import static com.mojang.blaze3d.platform.InputConstants.Type.KEYSYM;
+import static com.mojang.blaze3d.platform.InputConstants.KEY_F12;
+import static com.mojang.blaze3d.platform.InputConstants.KEY_G;
+import static com.mojang.blaze3d.platform.InputConstants.KEY_H;
+import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
 import static net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING;
 import static net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping;
 import static net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN;
@@ -23,10 +27,6 @@ import static net.minecraft.network.chat.Component.literal;
 import static net.minecraft.network.chat.TextColor.AQUA;
 import static net.minecraft.network.chat.TextColor.GRAY;
 import static net.minecraft.resources.Identifier.fromNamespaceAndPath;
-import static org.lwjgl.glfw.GLFW.GLFW_KEY_F12;
-import static org.lwjgl.glfw.GLFW.GLFW_KEY_G;
-import static org.lwjgl.glfw.GLFW.GLFW_KEY_H;
-import static org.lwjgl.glfw.GLFW.GLFW_KEY_UNKNOWN;
 import static org.slf4j.LoggerFactory.getLogger;
 
 public class TheRettingtonCompanion implements ModInitializer {
@@ -48,12 +48,10 @@ public class TheRettingtonCompanion implements ModInitializer {
     public static final WidgetService widgetService = new WidgetService();
 
     public static final KeyMapping.Category KEY_CATEGORY = register(fromNamespaceAndPath(MOD_ID, "name"));
-    public static final KeyMapping CHAT_PEEK_KEY = registerKeyMapping(new KeyMapping("trc.key.chat_peek", KEYSYM, GLFW_KEY_UNKNOWN, KEY_CATEGORY));
-    public static final KeyMapping GAMMA_PRESET_KEY = registerKeyMapping(new KeyMapping("trc.key.gamma_preset", KEYSYM, GLFW_KEY_G, KEY_CATEGORY));
-    public static final KeyMapping EQUIPMENT_MODEL_VISIBILITY_KEY = registerKeyMapping(new KeyMapping("trc.key.hide_armor", KEYSYM, GLFW_KEY_H, KEY_CATEGORY));
-    public static final KeyMapping SCREENSHOT_KEY = registerKeyMapping(new KeyMapping("trc.key.screenshot", KEYSYM, GLFW_KEY_F12, KEY_CATEGORY));
-
-    public static LocalPlayer player;
+    public static final KeyMapping CHAT_PEEK_KEY = registerKeyMapping(new KeyMapping("trc.key.chat_peek", UNKNOWN.getValue(), KEY_CATEGORY));
+    public static final KeyMapping GAMMA_PRESET_KEY = registerKeyMapping(new KeyMapping("trc.key.gamma_preset", KEY_G, KEY_CATEGORY));
+    public static final KeyMapping EQUIPMENT_MODEL_VISIBILITY_KEY = registerKeyMapping(new KeyMapping("trc.key.hide_armor", KEY_H, KEY_CATEGORY));
+    public static final KeyMapping SCREENSHOT_KEY = registerKeyMapping(new KeyMapping("trc.key.screenshot", KEY_F12, KEY_CATEGORY));
 
     @Override
     public void onInitialize() {
@@ -63,8 +61,6 @@ public class TheRettingtonCompanion implements ModInitializer {
         widgetService.initWidgets();
 
         JOIN.register((_, _, minecraft) -> {
-            player = minecraft.player;
-
             if (configuration.chat().isSaveChatLog()) {
                 chatLogService.loadChatLog();
             }
@@ -97,9 +93,16 @@ public class TheRettingtonCompanion implements ModInitializer {
             worldName = minecraft.getCurrentServer().name.isBlank() ? minecraft.getCurrentServer().ip : minecraft.getCurrentServer().name;
         }
 
-        player.sendSystemMessage(empty()
+        player().sendSystemMessage(empty()
                 .append(literal("[").withColor(GRAY))
                 .append(literal(worldName).withColor(AQUA))
                 .append(literal("]").withColor(GRAY)));
+    }
+
+    /**
+     * The current local player. Resolved on every call because a new instance is created e.g. on dimension change.
+     */
+    public static LocalPlayer player() {
+        return Minecraft.getInstance().player;
     }
 }
