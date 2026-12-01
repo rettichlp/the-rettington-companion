@@ -12,7 +12,6 @@ import net.minecraft.client.gui.components.Button;
 import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
-import net.minecraft.network.chat.TextColor;
 import org.jspecify.annotations.NonNull;
 
 import java.util.ArrayList;
@@ -31,6 +30,7 @@ import static net.minecraft.client.renderer.RenderPipelines.GUI_TEXTURED;
 import static net.minecraft.network.chat.Component.empty;
 import static net.minecraft.network.chat.Component.literal;
 import static net.minecraft.network.chat.Component.translatable;
+import static net.minecraft.network.chat.TextColor.RED;
 import static net.minecraft.resources.Identifier.fromNamespaceAndPath;
 
 public class HiddenMessageEntry extends AbstractEntry {
@@ -58,7 +58,7 @@ public class HiddenMessageEntry extends AbstractEntry {
                 .displayOnlyValue()
                 .create(0, 0, 30, 20, empty(), (_, value) -> this.hiddenMessage.setActive(value == ON));
 
-        this.deleteButton = Button.builder(literal("X").withColor(TextColor.RED), _ -> {
+        this.deleteButton = Button.builder(literal("X").withColor(RED), _ -> {
             configuration.chat().getHiddenMessages().removeIf(cr -> cr.equals(this.hiddenMessage));
             this.minecraft.gui.setScreen(new TRCOptionsScreen("chat", new PauseScreen(true), true));
         }).build();

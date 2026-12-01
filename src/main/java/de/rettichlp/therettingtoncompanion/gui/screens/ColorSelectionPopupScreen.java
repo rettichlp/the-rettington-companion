@@ -30,10 +30,11 @@ import static net.minecraft.network.chat.CommonComponents.GUI_CANCEL;
 import static net.minecraft.network.chat.CommonComponents.GUI_DONE;
 import static net.minecraft.network.chat.Component.empty;
 import static net.minecraft.network.chat.Component.literal;
+import static net.minecraft.resources.Identifier.withDefaultNamespace;
 
 public class ColorSelectionPopupScreen extends Screen {
 
-    private static final Identifier BACKGROUND_SPRITE = Identifier.withDefaultNamespace("popup/background");
+    private static final Identifier BACKGROUND_SPRITE = withDefaultNamespace("popup/background");
 
     private final LinearLayout layout = vertical().spacing(SPACING_VERTICAL);
 

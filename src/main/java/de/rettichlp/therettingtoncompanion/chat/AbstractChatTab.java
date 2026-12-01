@@ -5,13 +5,9 @@ import lombok.Getter;
 import lombok.Setter;
 import net.minecraft.client.gui.Font;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.multiplayer.chat.GuiMessage;
 import net.minecraft.network.chat.Component;
 import net.minecraft.network.chat.MutableComponent;
 import org.jspecify.annotations.NonNull;
-
-import java.util.ArrayList;
-import java.util.List;
 
 import static java.lang.Math.clamp;
 import static java.lang.Math.min;
@@ -24,17 +20,8 @@ import static net.minecraft.network.chat.TextColor.RED;
 @Setter
 public abstract class AbstractChatTab {
 
-    private transient List<GuiMessage> messages;
     private transient int unreadCount;
     private transient boolean filterTriggered;
-
-    public List<GuiMessage> getMessages() {
-        if (this.messages == null) {
-            this.messages = new ArrayList<>();
-        }
-
-        return this.messages;
-    }
 
     public abstract @NonNull Component getDisplayName();
 

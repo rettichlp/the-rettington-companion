@@ -44,11 +44,10 @@ public class CustomChatTab extends AbstractChatTab {
      * {@link #serverBoundDomain} is set and matches the current servers' domain.
      */
     public boolean isAvailableOnCurrentServer() {
-        if (this.serverBoundDomain == null) {
-            return true;
-        }
+        return this.serverBoundDomain == null || isAvailableOn(getCurrentServerBaseDomain());
+    }
 
-        String currentServerDomain = getCurrentServerBaseDomain();
-        return currentServerDomain != null && currentServerDomain.equalsIgnoreCase(this.serverBoundDomain);
+    public boolean isAvailableOn(@Nullable String serverDomain) {
+        return this.serverBoundDomain == null || this.serverBoundDomain.equalsIgnoreCase(serverDomain);
     }
 }

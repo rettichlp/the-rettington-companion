@@ -31,13 +31,13 @@ public abstract class AbstractTRCWidgetGroup<C extends WidgetConfiguration> exte
 
     @Override
     public int getWidth() {
-        // only for position calculation (sub-widgets can have more width)
+        // position calculation only (sub-widgets may be wider)
         return toIntExact(toNearestScale(this.minecraft.getWindow().getGuiScaledWidth() / 3.0));
     }
 
     @Override
     public int getHeight() {
-        // only for position calculation (sub-widgets can have more height)
+        // position calculation only (sub-widgets may be higher)
         return toIntExact(toNearestScale(100));
     }
 
