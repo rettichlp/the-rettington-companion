@@ -7,7 +7,6 @@ import de.rettichlp.therettingtoncompanion.gui.screens.ChatTabPopupScreen;
 import de.rettichlp.therettingtoncompanion.utils.ChatUtils;
 import net.minecraft.client.gui.GuiGraphicsExtractor;
 import net.minecraft.client.gui.components.Button;
-import net.minecraft.client.gui.components.ChatComponent;
 import net.minecraft.client.gui.navigation.ScreenRectangle;
 import net.minecraft.client.gui.screens.ChatScreen;
 import net.minecraft.client.gui.screens.Screen;
@@ -29,14 +28,13 @@ import static com.mojang.blaze3d.platform.InputConstants.MOUSE_BUTTON_RIGHT;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.configuration;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.CHAT_TAB_BUTTONS;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.FOCUSED_CHAT_TAB;
-import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.compiledPattern;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.getChatBottomHeight;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.getChatLeft;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.getChatRight;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.getGuiMessageBounds;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.getHoveredGuiMessage;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.getUnreadDividerY;
-import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.isMessageVisible;
+import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.setSearchPattern;
 import static java.awt.Color.CYAN;
 import static java.awt.Color.RED;
 import static java.lang.Integer.MIN_VALUE;
@@ -71,8 +69,12 @@ public abstract class ChatScreenMixin extends Screen {
                                              int mouseY,
                                              float a,
                                              CallbackInfo ci) {
-        if (this.contextMenuMessage != null) {
-            ScreenRectangle guiMessageBounds = getGuiMessageBounds(this.contextMenuMessage, 9);
+        ScreenRectangle guiMessageBounds = this.contextMenuMessage != null ? getGuiMessageBounds(this.contextMenuMessage, 9) : null;
+        if (this.contextMenuMessage != null && guiMessageBounds == null) {
+            closeContextMenu(); // the message disappeared while the menu was open
+        }
+
+        if (guiMessageBounds != null) {
             graphics.fill(guiMessageBounds.left(), guiMessageBounds.top(), guiMessageBounds.right(), guiMessageBounds.top() + 1, CYAN.getRGB());
             graphics.fill(guiMessageBounds.left(), guiMessageBounds.bottom() - 1, guiMessageBounds.right(), guiMessageBounds.bottom(), CYAN.getRGB());
             graphics.fill(guiMessageBounds.left(), guiMessageBounds.top(), guiMessageBounds.left() + 1, guiMessageBounds.bottom(), CYAN.getRGB());
@@ -141,7 +143,7 @@ public abstract class ChatScreenMixin extends Screen {
 
     @Inject(method = "removed", at = @At("HEAD"))
     public void trc$removedHead(CallbackInfo ci) {
-        this.minecraft.gui.hud.getChat().setVisibleMessageFilter(ChatUtils::isMessageVisible);
+        setSearchPattern("");
         closeContextMenu();
 
         // leaving the chat screen counts as leaving the focused tab, so clear its unread state and divider line
@@ -164,7 +166,7 @@ public abstract class ChatScreenMixin extends Screen {
 
         LocalPlayer player = this.minecraft.player;
         if (configuration.chat().isChatSearch() && player != null) {
-            this.patternEditBox = new PatternEditBox(this.minecraft.font, "", this::onSearchChanged);
+            this.patternEditBox = new PatternEditBox(this.minecraft.font, "", ChatUtils::setSearchPattern);
             this.patternEditBox.setSize(this.minecraft.getWindow().getGuiScaledWidth() / 2 - 91 - 7 - 2, 12); // right end of left offhand slot
             this.patternEditBox.setPosition(4, getChatBottomHeight() + 4);
             this.patternEditBox.setHint(translatable("debug.options.search"));
@@ -174,24 +176,7 @@ public abstract class ChatScreenMixin extends Screen {
             addRenderableWidget(this.patternEditBox);
         }
 
-        updateVisibleMessageFilter();
-    }
-
-    @Unique
-    private void onSearchChanged(String patternString) {
-        ChatComponent chat = this.minecraft.gui.hud.getChat();
-        chat.setVisibleMessageFilter(guiMessage -> isMessageVisible(guiMessage) && (patternString.isBlank() || compiledPattern(patternString)
-                .map(pattern -> pattern.matcher(guiMessage.content().getString()).find())
-                .orElse(false)));
-    }
-
-    @Unique
-    private void updateVisibleMessageFilter() {
-        ChatComponent chat = this.minecraft.gui.hud.getChat();
-        String searchPattern = this.patternEditBox != null ? this.patternEditBox.getValue() : "";
-        chat.setVisibleMessageFilter(guiMessage -> isMessageVisible(guiMessage) && (searchPattern.isBlank() || compiledPattern(searchPattern)
-                .map(pattern -> pattern.matcher(guiMessage.content().getString()).find())
-                .orElse(false)));
+        setSearchPattern(this.patternEditBox != null ? this.patternEditBox.getValue() : "");
     }
 
     @Unique

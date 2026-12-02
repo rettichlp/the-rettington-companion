@@ -6,7 +6,6 @@ import de.rettichlp.therettingtoncompanion.services.InventoryService;
 import de.rettichlp.therettingtoncompanion.services.NotificationService;
 import de.rettichlp.therettingtoncompanion.services.VisualsService;
 import de.rettichlp.therettingtoncompanion.services.WidgetService;
-import com.mojang.blaze3d.platform.InputConstants;
 import net.fabricmc.api.ModInitializer;
 import net.minecraft.client.KeyMapping;
 import net.minecraft.client.Minecraft;
@@ -18,7 +17,9 @@ import static com.mojang.blaze3d.platform.InputConstants.KEY_F12;
 import static com.mojang.blaze3d.platform.InputConstants.KEY_G;
 import static com.mojang.blaze3d.platform.InputConstants.KEY_H;
 import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
+import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.applyFocusedChatTabMessages;
 import static net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING;
+import static net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK;
 import static net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping;
 import static net.fabricmc.fabric.api.client.networking.v1.ClientPlayConnectionEvents.JOIN;
 import static net.minecraft.client.KeyMapping.Category.register;
@@ -65,25 +66,19 @@ public class TheRettingtonCompanion implements ModInitializer {
                 chatLogService.loadChatLog();
             }
 
+            // which chat tabs are available depends on the server
+            applyFocusedChatTabMessages();
+
             if (configuration.chat().isKeepMessagesOnDisconnect()) {
                 sendWorldInfoOnJoin(minecraft);
             }
         });
 
-        CLIENT_STOPPING.register(_ -> {
-            if (configuration.chat().isSaveChatLog()) {
-                chatLogService.saveChatLog();
-            }
-        });
+        END_CLIENT_TICK.register(_ -> chatLogService.tick());
+
+        CLIENT_STOPPING.register(_ -> chatLogService.saveChatLog());
     }
 
-    /**
-     * Sends the world information (server name or save file name) to the player when they join a server or single-player world.
-     * Displays the world information as a chat message formatted with specific colors.
-     *
-     * @param minecraft The Minecraft client instance. Used to determine whether the player is in a single-player world or a server,
-     *                  and to retrieve the necessary information for the current world.
-     */
     private void sendWorldInfoOnJoin(@NonNull Minecraft minecraft) {
         String worldName = "?";
 

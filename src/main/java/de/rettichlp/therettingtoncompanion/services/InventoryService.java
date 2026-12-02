@@ -32,6 +32,7 @@ import static net.minecraft.network.chat.Component.translatable;
 import static net.minecraft.sounds.SoundEvents.ARMOR_EQUIP_GENERIC;
 import static net.minecraft.world.inventory.ContainerInput.PICKUP;
 import static net.minecraft.world.inventory.ContainerInput.SWAP;
+import static net.minecraft.world.item.ItemStack.isSameItemSameComponents;
 
 public class InventoryService {
 
@@ -191,7 +192,10 @@ public class InventoryService {
     }
 
     // picks up the source stack, clicks the target (swap or merge) and puts the remainder back into the source slot
-    private void swapOrMerge(@NonNull MultiPlayerGameMode gameMode, @NonNull AbstractContainerMenu menu, @NonNull Slot source, @NonNull Slot target) {
+    private void swapOrMerge(@NonNull MultiPlayerGameMode gameMode,
+                             @NonNull AbstractContainerMenu menu,
+                             @NonNull Slot source,
+                             @NonNull Slot target) {
         gameMode.handleContainerInput(menu.containerId, source.index, 0, PICKUP, player());
 
         boolean involvesBundle = target.hasItem() && (menu.getCarried().has(BUNDLE_CONTENTS) || target.getItem().has(BUNDLE_CONTENTS));
@@ -206,7 +210,7 @@ public class InventoryService {
     private boolean isMergeable(@NonNull ItemStack first, @NonNull ItemStack second) {
         return !first.isEmpty() && !second.isEmpty()
                 && first.getCount() < first.getMaxStackSize() && second.getCount() < second.getMaxStackSize()
-                && ItemStack.isSameItemSameComponents(first, second);
+                && isSameItemSameComponents(first, second);
     }
 
     private @NonNull @Unmodifiable List<Slot> getSortableSlots(@NonNull AbstractContainerMenu menu, boolean ownInventory) {

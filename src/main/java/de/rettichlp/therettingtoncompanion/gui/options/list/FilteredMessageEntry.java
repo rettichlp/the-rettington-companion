@@ -15,7 +15,6 @@ import net.minecraft.client.gui.components.CycleButton;
 import net.minecraft.client.gui.components.StringWidget;
 import net.minecraft.client.gui.components.events.GuiEventListener;
 import net.minecraft.client.gui.screens.PauseScreen;
-import net.minecraft.network.chat.TextColor;
 import net.minecraft.resources.Identifier;
 import net.minecraft.sounds.SoundEvent;
 import org.jspecify.annotations.NonNull;
@@ -27,7 +26,6 @@ import java.util.Optional;
 import java.util.regex.Pattern;
 
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.configuration;
-import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.player;
 import static de.rettichlp.therettingtoncompanion.gui.OnOffCycleButtonEntry.OFF;
 import static de.rettichlp.therettingtoncompanion.gui.OnOffCycleButtonEntry.ON;
 import static de.rettichlp.therettingtoncompanion.gui.screens.SoundSelectionPopupScreen.isValidSoundIdentifier;
@@ -38,6 +36,7 @@ import static java.lang.Math.min;
 import static java.util.Comparator.comparingInt;
 import static net.minecraft.network.chat.Component.empty;
 import static net.minecraft.network.chat.Component.literal;
+import static net.minecraft.network.chat.TextColor.RED;
 import static net.minecraft.resources.Identifier.parse;
 import static net.minecraft.sounds.SoundEvents.NOTE_BLOCK_BELL;
 
@@ -102,7 +101,7 @@ public class FilteredMessageEntry extends AbstractEntry {
         this.priorityDecreaseButton.setHeight(10);
         this.priorityDecreaseButton.active = this.editable;
 
-        this.deleteButton = Button.builder(literal("X").withColor(TextColor.RED), _ -> {
+        this.deleteButton = Button.builder(literal("X").withColor(RED), _ -> {
             configuration.chat().filteredMessage().getFilteredMessages().removeIf(cr -> cr.equals(this.filteredMessage));
             this.minecraft.gui.setScreen(new TRCOptionsScreen("chat", new PauseScreen(true), true));
         }).build();
@@ -197,7 +196,7 @@ public class FilteredMessageEntry extends AbstractEntry {
         }
 
         private static boolean matchesDefaultFilteredMessage(@NonNull FilteredMessage defaultFilteredMessage, String message) {
-            return defaultFilteredMessage.isActive() && message.toLowerCase().contains(player().getGameProfile().name().toLowerCase());
+            return defaultFilteredMessage.isActive() && message.toLowerCase().contains(Minecraft.getInstance().getUser().getName().toLowerCase());
         }
     }
 }
