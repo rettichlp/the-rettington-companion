@@ -17,7 +17,9 @@ import static com.mojang.blaze3d.platform.InputConstants.KEY_F12;
 import static com.mojang.blaze3d.platform.InputConstants.KEY_G;
 import static com.mojang.blaze3d.platform.InputConstants.KEY_H;
 import static com.mojang.blaze3d.platform.InputConstants.UNKNOWN;
+import static de.rettichlp.therettingtoncompanion.command.ItemInfoCommand.registerItemInfoCommand;
 import static de.rettichlp.therettingtoncompanion.utils.ChatUtils.applyFocusedChatTabMessages;
+import static net.fabricmc.fabric.api.client.command.v2.ClientCommandRegistrationCallback.EVENT;
 import static net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientLifecycleEvents.CLIENT_STOPPING;
 import static net.fabricmc.fabric.api.client.event.lifecycle.v1.ClientTickEvents.END_CLIENT_TICK;
 import static net.fabricmc.fabric.api.client.keymapping.v1.KeyMappingHelper.registerKeyMapping;
@@ -60,6 +62,8 @@ public class TheRettingtonCompanion implements ModInitializer {
         // However, some things (like resources) may still be uninitialized.
         // Proceed with mild caution.
         widgetService.initWidgets();
+
+        EVENT.register((dispatcher, registryAccess) -> registerItemInfoCommand(dispatcher));
 
         JOIN.register((_, _, minecraft) -> {
             if (configuration.chat().isSaveChatLog()) {
