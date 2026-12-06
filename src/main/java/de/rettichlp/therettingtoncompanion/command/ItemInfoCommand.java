@@ -16,13 +16,13 @@ import net.minecraft.world.item.ItemStack;
 import net.minecraft.world.item.component.CustomModelData;
 import org.jspecify.annotations.NonNull;
 
-import java.util.Comparator;
 import java.util.List;
 import java.util.Optional;
 
 import static com.mojang.brigadier.Command.SINGLE_SUCCESS;
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.player;
 import static java.lang.String.valueOf;
+import static java.util.Comparator.comparing;
 import static net.minecraft.core.component.DataComponents.CUSTOM_MODEL_DATA;
 import static net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYPE;
 import static net.minecraft.core.registries.BuiltInRegistries.ITEM;
@@ -78,7 +78,7 @@ public class ItemInfoCommand {
         }
 
         List<TypedDataComponent<?>> components = itemStack.getComponents().stream()
-                .sorted(Comparator.comparing((TypedDataComponent<?> component) -> isItemDefault(itemStack, component))
+                .sorted(comparing((TypedDataComponent<?> component) -> isItemDefault(itemStack, component))
                         .thenComparing(component -> getComponentName(component.type())))
                 .toList();
 
@@ -90,16 +90,14 @@ public class ItemInfoCommand {
                     .result()
                     .orElseGet(() -> valueOf(component.value()));
 
-            boolean itemDefault = isItemDefault(itemStack, component);
-
             MutableComponent line = empty()
-                    .append(literal("  " + getComponentName(component.type())).withColor(itemDefault ? GRAY : YELLOW))
+                    .append(literal("  " + getComponentName(component.type())).withColor(isItemDefault(itemStack, component) ? GRAY : YELLOW))
                     .append(literal(": ").withColor(DARK_GRAY))
                     .append(literal(snbt).withColor(GREEN));
 
             source.sendFeedback(line.withStyle(EMPTY
                     .withClickEvent(new ClickEvent.CopyToClipboard(snbt))
-                    .withHoverEvent(new HoverEvent.ShowText(translatable(itemDefault ? "trc.message.item_info.click_to_copy.default" : "trc.message.item_info.click_to_copy")))));
+                    .withHoverEvent(new HoverEvent.ShowText(translatable("trc.message.item_info.click_to_copy")))));
         }
 
         source.sendFeedback(empty());
