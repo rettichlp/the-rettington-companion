@@ -28,6 +28,7 @@ import static net.minecraft.core.registries.BuiltInRegistries.DATA_COMPONENT_TYP
 import static net.minecraft.core.registries.BuiltInRegistries.ITEM;
 import static net.minecraft.nbt.NbtOps.INSTANCE;
 import static net.minecraft.network.chat.Component.empty;
+import static net.minecraft.network.chat.Component.literal;
 import static net.minecraft.network.chat.Component.translatable;
 import static net.minecraft.network.chat.Style.EMPTY;
 import static net.minecraft.network.chat.TextColor.DARK_GRAY;
@@ -37,8 +38,8 @@ import static net.minecraft.network.chat.TextColor.YELLOW;
 
 public class ItemInfoCommand {
 
-    public static void register(@NonNull CommandDispatcher<FabricClientCommandSource> dispatcher) {
-        dispatcher.register(literal("iteminfo")
+    public static void registerItemInfoCommand(@NonNull CommandDispatcher<FabricClientCommandSource> dispatcher) {
+        dispatcher.register(literalArgument("iteminfo")
                 .executes(context -> {
                     sendItemInfo(context);
                     return SINGLE_SUCCESS;
@@ -54,6 +55,7 @@ public class ItemInfoCommand {
             return;
         }
 
+        source.sendFeedback(empty());
         source.sendFeedback(translatable("trc.message.item_info.header").withColor(TextColor.AQUA));
 
         sendLine(source, translatable("trc.message.item_info.id"), ITEM.getKey(itemStack.getItem()).toString());
@@ -91,25 +93,25 @@ public class ItemInfoCommand {
             boolean itemDefault = isItemDefault(itemStack, component);
 
             MutableComponent line = empty()
-                    .append(Component.literal("  " + getComponentName(component.type())).withColor(itemDefault ? GRAY : YELLOW))
-                    .append(Component.literal(": ").withColor(DARK_GRAY))
-                    .append(Component.literal(snbt).withColor(GREEN));
+                    .append(literal("  " + getComponentName(component.type())).withColor(itemDefault ? GRAY : YELLOW))
+                    .append(literal(": ").withColor(DARK_GRAY))
+                    .append(literal(snbt).withColor(GREEN));
 
             source.sendFeedback(line.withStyle(EMPTY
                     .withClickEvent(new ClickEvent.CopyToClipboard(snbt))
                     .withHoverEvent(new HoverEvent.ShowText(translatable(itemDefault ? "trc.message.item_info.click_to_copy.default" : "trc.message.item_info.click_to_copy")))));
         }
 
-        return;
+        source.sendFeedback(empty());
     }
 
     private static void sendLine(@NonNull FabricClientCommandSource source,
                                  @NonNull MutableComponent keyComponent,
                                  @NonNull Object value) {
-        Component valueComponent = value instanceof Component component ? component : Component.literal(valueOf(value));
+        Component valueComponent = value instanceof Component component ? component : literal(valueOf(value));
         source.sendFeedback(empty()
                 .append(keyComponent.withColor(GRAY))
-                .append(Component.literal(": ").withColor(DARK_GRAY))
+                .append(literal(": ").withColor(DARK_GRAY))
                 .append(valueComponent.copy().withColor(GREEN)));
     }
 
@@ -125,7 +127,7 @@ public class ItemInfoCommand {
     }
 
     // necessary for multi-version support
-    private static @NonNull LiteralArgumentBuilder<FabricClientCommandSource> literal(@NonNull String name) {
+    private static @NonNull LiteralArgumentBuilder<FabricClientCommandSource> literalArgument(@NonNull String name) {
         return LiteralArgumentBuilder.literal(name);
     }
 }
