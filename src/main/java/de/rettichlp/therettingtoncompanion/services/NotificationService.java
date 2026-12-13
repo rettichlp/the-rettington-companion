@@ -9,9 +9,8 @@ import net.minecraft.network.chat.Component;
 import java.awt.Color;
 import java.util.ArrayList;
 import java.util.Collection;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 import static de.rettichlp.therettingtoncompanion.TheRettingtonCompanion.MOD_ID;
 import static java.awt.Color.CYAN;
@@ -24,7 +23,7 @@ import static java.util.Comparator.comparing;
 public class NotificationService {
 
     @Getter
-    private final Set<Notification> notifications = new HashSet<>();
+    private final CopyOnWriteArraySet<Notification> notifications = new CopyOnWriteArraySet<>();
 
     public void sendSuccessNotification(Component component) {
         sendNotification(component, GREEN, 5000);
