@@ -5,11 +5,11 @@ import de.rettichlp.therettingtoncompanion.gui.widgets.base.AbstractTRCWidget;
 import de.rettichlp.therettingtoncompanion.models.Notification;
 
 import java.util.List;
-import java.util.Set;
+import java.util.concurrent.CopyOnWriteArraySet;
 
 public interface TheRettingtonCompanionApi {
 
-    Set<Notification> getNotifications();
+    CopyOnWriteArraySet<Notification> getNotifications();
 
     List<AbstractTRCWidget<?>> getWidgets();
 
